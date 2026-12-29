@@ -29,7 +29,17 @@ bash scripts/create-bucket.sh
 
 The bucket stays private. Static website hosting stays off, because CloudFront reads the bucket directly.
 
-## 3. Certificate, CloudFront and domain (console)
+## 3a. CloudFront without a custom domain (what I'm running now)
+
+```bash
+bash scripts/create-cdn.sh       # OAC + distribution + bucket policy, saves the IDs in config.sh
+bash scripts/create-backend.sh   # run again so the counter's CORS only allows the CloudFront address
+bash scripts/deploy-frontend.sh
+```
+
+Skip 3b and 4 below if you use this.
+
+## 3b. Certificate, CloudFront and domain (console, when you have a domain)
 
 1. Route 53: register a domain, or use one you already have. Route 53 creates the hosted zone.
 2. ACM, region **us-east-1**: request a public certificate for `resume.<your-domain>`, choose DNS validation and click "Create records in Route 53". Wait until it says Issued.
@@ -56,6 +66,8 @@ bash scripts/deploy-frontend.sh
 Open `https://resume.<your-domain>`. The counter in the footer should go up on every refresh.
 
 ## 6. GitHub Actions with OIDC
+
+Quick way: `bash scripts/create-github-role.sh` creates the OIDC provider and the role, and prints the six variables to add in GitHub. The manual steps are below.
 
 1. IAM, Identity providers: add an OpenID Connect provider with URL `https://token.actions.githubusercontent.com` and audience `sts.amazonaws.com`.
 2. Create a role with a custom trust policy: paste `iam/github-actions-trust-policy.json` with your account ID in place of `__ACCOUNT_ID__`.
