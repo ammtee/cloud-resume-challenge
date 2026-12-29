@@ -1,0 +1,6 @@
+scripts/config.sh
+*.zip
+__pycache__/
+.pytest_cache/
+.venv/
+.aws/
