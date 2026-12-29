@@ -10,7 +10,10 @@
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:ammtee/cloud-resume-challenge:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": [
+            "repo:ammtee/cloud-resume-challenge:ref:refs/heads/main",
+            "repo:ammtee@136895783/cloud-resume-challenge@1516921057:ref:refs/heads/main"
+          ]
         }
       }
     }
