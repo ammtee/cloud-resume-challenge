@@ -50,14 +50,21 @@ else
     --zip-file "fileb://$TMP/function.zip" >/dev/null
 fi
 
-log "Function URL with CORS for $SITE_URL"
-CORS="AllowOrigins=$SITE_URL,AllowMethods=GET,POST,MaxAge=300"
+# Before CloudFront exists SITE_URL can be empty: allow any origin until it is known
+ORIGIN="${SITE_URL:-*}"
+log "Function URL with CORS for $ORIGIN"
+CORS="AllowOrigins=$ORIGIN,AllowMethods=GET,POST,MaxAge=300"
 if ! aws lambda get-function-url-config --function-name "$FUNCTION" >/dev/null 2>&1; then
   aws lambda create-function-url-config --function-name "$FUNCTION" \
     --auth-type NONE --cors "$CORS" >/dev/null
   aws lambda add-permission --function-name "$FUNCTION" \
     --statement-id public-url --action lambda:InvokeFunctionUrl \
     --principal '*' --function-url-auth-type NONE >/dev/null
+  # Newer accounts also need lambda:InvokeFunction for a public URL, limited to calls
+  # that come through the function URL. Older CLI versions don't know the flag, so skip quietly.
+  aws lambda add-permission --function-name "$FUNCTION" \
+    --statement-id public-url-invoke --action lambda:InvokeFunction \
+    --principal '*' --invoked-via-function-url >/dev/null 2>&1 || true
 else
   aws lambda update-function-url-config --function-name "$FUNCTION" --cors "$CORS" >/dev/null
 fi
