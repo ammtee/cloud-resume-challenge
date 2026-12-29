@@ -77,6 +77,8 @@ Quick way: `bash scripts/create-github-role.sh` creates the OIDC provider and th
 
 The deploy job skips itself until `AWS_ROLE_ARN` is set, so the tests still run before AWS is ready.
 
+One thing that caught me: GitHub now puts the owner and repo IDs in the token's `sub` claim for newer repos, so the subject looks like `repo:ammtee@136895783/cloud-resume-challenge@1516921057:ref:refs/heads/main` instead of `repo:ammtee/cloud-resume-challenge:ref:refs/heads/main`. With only the old format in the trust policy, the deploy failed with "Not authorized to perform sts:AssumeRoleWithWebIdentity". I found the real subject in CloudTrail (the failed `AssumeRoleWithWebIdentity` event shows it in `principalId`) and the trust policy now accepts both formats.
+
 ## Clean up
 
 ```bash
