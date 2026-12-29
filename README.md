@@ -1,6 +1,8 @@
 # Cloud Resume Challenge
 
-My resume as a real website on AWS. The page sits in a private S3 bucket behind CloudFront with HTTPS and my own domain in Route 53. A small Lambda function counts visitors in DynamoDB, and GitHub Actions tests and deploys everything when I push to `main`.
+My resume as a real website on AWS: **https://d1usoyd13ixp69.cloudfront.net**
+
+The page sits in a private S3 bucket behind CloudFront with HTTPS. A small Lambda function counts visitors in DynamoDB, and GitHub Actions tests and deploys everything when I push to `main`. It runs on the free CloudFront address for now; the steps for adding a Route 53 domain are in the deploy notes.
 
 I picked this project because it touches almost every AWS service I studied for the Cloud Practitioner exam, and you can't fake a site that's actually running.
 
@@ -8,9 +10,9 @@ I picked this project because it touches almost every AWS service I studied for 
 
 ```
 Visitor
-  |  https://resume.<my-domain>
+  |  https://d1usoyd13ixp69.cloudfront.net   (Route 53 + ACM when I add a domain)
   v
-Route 53 ──> CloudFront (HTTPS, ACM certificate, caching)
+CloudFront (HTTPS, caching, HTTP redirects to HTTPS)
                  |  Origin Access Control
                  v
              S3 bucket (private): index.html, styles.css, counter.js
@@ -53,15 +55,13 @@ To preview the page, open `frontend/index.html` in a browser. The counter stays 
 
 ## Status
 
-I'm building this on my own AWS free tier account and ticking things off as they go live.
+Deployed in my AWS account (us-east-1) on 29 Dec 2026.
 
 - [x] Resume page, Lambda counter, tests, IAM policies, scripts and pipeline written
-- [ ] Backend deployed (DynamoDB, Lambda, function URL)
-- [ ] S3 + CloudFront with HTTPS live
+- [x] Backend deployed (DynamoDB, Lambda, function URL with CORS locked to the site)
+- [x] S3 + CloudFront with HTTPS live, bucket private behind Origin Access Control
+- [x] GitHub Actions deploying on push through OIDC (no access keys)
 - [ ] Custom domain in Route 53
-- [ ] GitHub Actions deploying on push
-
-Live site: coming soon
 
 ## What I learned
 
